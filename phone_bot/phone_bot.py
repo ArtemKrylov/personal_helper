@@ -19,7 +19,6 @@ from phone_bot.exceptions import (
     BreakError,
     ContactExist,
     ContactNotExist,
-    ContinueError,
 )
 from phone_bot.suggest_command import suggest_command
 from utils.colorize import Color, colorize
@@ -33,8 +32,8 @@ def input_error(func: Callable):
         except KeyError as error:
             contact_name = error.args[0]
             return f"Contact {Fore.BLUE}{contact_name}{Fore.RESET} does not exist."
-        except ValueError:
-            return "Give me name and phone please."
+        except ValueError as e:
+            return str(e)
         except IndexError:
             return "Enter the argument for the command"
         except (
@@ -46,7 +45,7 @@ def input_error(func: Callable):
             EmailInputError,
         ) as e:
             return str(e)
-        except (BreakError, ContinueError, ContactExist, ContactNotExist):
+        except (BreakError, ContactExist, ContactNotExist):
             raise
         except Exception as e:
             print(f"An error occurred: {e}")
@@ -135,8 +134,6 @@ class PhoneBot:
                     print(message)
             except BreakError:
                 break
-            except ContinueError:
-                continue
             except ContactExist:
                 print("Contact already exists. Rewrite it? (y/n): ")
                 if input().lower() == "y":
@@ -256,6 +253,7 @@ class PhoneBot:
         )
         return self.__form_table([record])
 
+    @input_error
     def __show_contact_phones(self, args) -> str:
         name = args[0]
         record = self.book.find(name)
@@ -341,7 +339,7 @@ class PhoneBot:
     @input_error
     def __delete_birthday(self, args) -> str:
         if len(args) < 1:
-            return "Usage: show-birthday <name>"
+            return "Usage: delete-birthday <name>"
         name = args[0]
         record = self.book.find(name)
         record.del_birthday()
@@ -688,17 +686,6 @@ class PhoneBot:
             maxcolwidths=35,
             disable_numparse=True,
         )
-
-    @input_error
-    def __show_command_usage(self, args) -> str:
-        if len(args) < 1:
-            return "Enter command name"
-
-        command = args[0].lower()
-        if command not in COMMAND_HELP:
-            return f"Unknown command: {command}"
-
-        return COMMAND_HELP[command][0]
 
     def __show_commands_short(self, args) -> str:
         return f"\nCommands list: {', '.join(self.commands)}\n"
