@@ -49,6 +49,23 @@ COMMAND_HELP = {
         "Displays all saved contacts and their associated "
         "information in a table format.",
     ),
+    "find-by-phone": (
+        "find-by-phone <phone or fragment>",
+        "find-by-phone 4321",
+        "Displays contacts whose phone numbers contain the specified digits.",
+    ),
+    "find-by-name": (
+        "find-by-name <name or fragment>",
+        "find-by-name pet",
+        "Displays contacts whose names contain the specified text, "
+        "ignoring letter case.",
+    ),
+    "find-by-email": (
+        "find-by-email <email or fragment>",
+        "find-by-email example.com",
+        "Displays contacts whose email addresses contain the specified text, "
+        "ignoring letter case.",
+    ),
     # Phone management
     "add-phone": (
         "add-phone <name> <phone>",
