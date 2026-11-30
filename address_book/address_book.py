@@ -52,15 +52,19 @@ class AddressBook(UserDict):
         
         
         if not records or not len(records):
-            raise NoContactError(f"Contacts with phone {name} do not exist")
+            raise NoContactError(f"Contacts with name {name} do not exist")
         return records
     
     @error_handler
     def find_by_email(self, email: str) -> list[Record] | None:
-        records = [record for record in self.data.values() if str(record.email).casefold() == email.casefold() or  email.casefold()  in str(record.email).casefold() ]
-        
-        
-        if not records or not len(records):
+        query = email.casefold()
+        records = [
+            record
+            for record in self.data.values()
+            if record.email is not None and query in str(record.email).casefold()
+        ]
+
+        if not records:
             raise NoContactError(f"Contacts with email {email} do not exist")
         return records
 

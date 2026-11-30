@@ -10,7 +10,6 @@ PHRASE_TO_COMMAND = {
     "ad-phone": "add-phone",
     "зміни-номер": "change-phone",
     "chagne-phone": "change-phone",
-    "зміни-номер": "change",
     "видали-контакт": "del",
     "покажи-номер": "phones",
     "покажи-номери": "phones",

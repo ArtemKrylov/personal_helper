@@ -1,20 +1,20 @@
 from functools import wraps
 from typing import Callable
-from phone_bot.command_help import COMMAND_HELP
 
 from colorama import Fore
 from tabulate import tabulate
 
 from address_book.address_book import AddressBook
 from address_book.exceptions import (
+    AddressInputError,
     DateInputError,
     EmailInputError,
     NameInputError,
     NoContactError,
     PhoneInputError,
-    AddressInputError,
 )
 from address_book.record import Record
+from phone_bot.command_help import COMMAND_HELP
 from phone_bot.exceptions import (
     BreakError,
     ContactExist,
@@ -318,7 +318,7 @@ class PhoneBot:
         record = self.book.find(name)
         record.remove_phone(phone)
 
-        return f"{Fore.BLUE}{name}: {Fore.RED}{"Phone deleted"}{Fore.RESET}"
+        return f"{Fore.BLUE}{name}: {Fore.RED}Phone deleted{Fore.RESET}"
 
     # Birthday
     @input_error
@@ -373,12 +373,12 @@ class PhoneBot:
     @input_error
     def __delete_birthday(self, args) -> str:
         if len(args) < 1:
-            return "Usage: delete-birthday <name>"
+            return "Usage: del-birthday <name>"
         name = args[0]
         record = self.book.find(name)
         record.del_birthday()
 
-        return f"{Fore.BLUE}{name}: {Fore.RED}{"Birthday deleted"}{Fore.RESET}"
+        return f"{Fore.BLUE}{name}: {Fore.RED}Birthday deleted{Fore.RESET}"
 
     @input_error
     def __show_birthdays(self, args) -> str:
@@ -395,7 +395,7 @@ class PhoneBot:
 
         upcoming = "; ".join(
             [
-                f"{congrat["name"]} : {congrat["congratulation_date"]}"
+                f"{congrat['name']} : {congrat['congratulation_date']}"
                 for congrat in self.book.get_upcoming_birthdays(
                     days=days, is_workday_congrats=False
                 )
@@ -568,7 +568,7 @@ class PhoneBot:
         result = []
 
         for item in notes:
-            result.append(f"{item['name']}: {item['note']}" f"[{item['tag']}]")
+            result.append(f"{item['name']}: {item['note']} [{item['tag']}]")
 
         return "\n".join(result)
 
@@ -633,7 +633,7 @@ class PhoneBot:
         record = self.book.find(name)
         record.del_email()
 
-        return f"{Fore.BLUE}{name}: {Fore.RED}{"Email deleted"}{Fore.RESET}"
+        return f"{Fore.BLUE}{name}: {Fore.RED}Email deleted{Fore.RESET}"
 
     # Address
     @input_error
