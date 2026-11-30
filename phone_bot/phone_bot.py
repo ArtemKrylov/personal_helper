@@ -66,6 +66,9 @@ class PhoneBot:
             # contact
             "all": self.__show_all_contacts,
             "show": self.__show_contact,
+            "find-by-phone": self.__find_by_phone,
+            "find-by-name": self.__find_by_name,
+            "find-by-email": self.__find_by_email,
             "add": self.__add_contact,
             "change": self.__change_contact,
             "del": self.__delete_contact,
@@ -226,6 +229,37 @@ class PhoneBot:
         record = self.book.find(name)
 
         return self.__form_table([record])
+    
+    
+    @input_error
+    def __find_by_phone(self, args) -> str:
+        phone = args[0]
+        records = self.book.find_by_phone(phone)
+        
+        if not records or not len(records):
+            return 'No records found with such phone'
+
+        return self.__form_table(records)
+    
+    @input_error
+    def __find_by_name(self, args) -> str:
+        name = args[0]
+        records = self.book.find_by_name(name)
+        
+        if not records or not len(records):
+            return 'No records found with such name'
+
+        return self.__form_table(records)
+    
+    @input_error
+    def __find_by_email(self, args) -> str:
+        email = args[0]
+        records = self.book.find_by_email(email)
+        
+        if not records or not len(records):
+            return 'No records found with such email'
+
+        return self.__form_table(records)
 
     def __show_all_contacts(self, _) -> str:
         records = self.book.values()

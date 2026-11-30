@@ -37,6 +37,32 @@ class AddressBook(UserDict):
         if name not in self.data:
             raise NoContactError(f"Contact with name {name} does not exist")
         return self.data[name]
+    
+    @error_handler
+    def find_by_phone(self, phone: str) -> list[Record] | None:
+        records = [record for record in self.data.values() if any(str(p) == phone or phone in str(p) for p in record.phones)
+]
+        if not records or not len(records):
+            raise NoContactError(f"Contacts with phone {phone} do not exist")
+        return records
+    
+    @error_handler
+    def find_by_name(self, name: str) -> list[Record] | None:
+        records = [record for record in self.data.values() if str(record.name).casefold() == name.casefold() or  name.casefold()  in str(record.name).casefold() ]
+        
+        
+        if not records or not len(records):
+            raise NoContactError(f"Contacts with phone {name} do not exist")
+        return records
+    
+    @error_handler
+    def find_by_email(self, email: str) -> list[Record] | None:
+        records = [record for record in self.data.values() if str(record.email).casefold() == email.casefold() or  email.casefold()  in str(record.email).casefold() ]
+        
+        
+        if not records or not len(records):
+            raise NoContactError(f"Contacts with email {email} do not exist")
+        return records
 
     @error_handler
     def delete(self, name: str) -> None:
