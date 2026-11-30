@@ -36,9 +36,10 @@
 
 ### Збирання Windows-версії (.exe)
 
-Після встановлення залежностей виконайте команду в кореневій папці проєкту. PyInstaller збере помічника в один консольний файл із піктограмою `icon.ico`.
+У кореневій папці проєкту встановіть залежності для збирання з `requirements-dev.txt` і запустіть PyInstaller. Він збере помічника в один консольний файл із піктограмою `icon.ico`.
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m PyInstaller --onefile --console --icon=icon.ico --name PersonalHelper main.py
 ```
 

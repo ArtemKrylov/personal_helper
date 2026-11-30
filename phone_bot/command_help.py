@@ -76,9 +76,10 @@ COMMAND_HELP = {
     ),
     "change-phone": (
         "change-phone <name> <old-phone> <new-phone>",
-        "change-phone Peter 0987654321",
-        "Changes contact phone number from old-phone to new-phone"
-        "If phone already exists - prints it",
+        "change-phone Peter 0987654321 1234567890",
+        "Replaces one phone number of an existing contact. "
+        "The old number must belong to the contact, and the new number "
+        "must be different from the contact's saved numbers.",
     ),
     "del-phone": (
         "del-phone <name> <phone>",

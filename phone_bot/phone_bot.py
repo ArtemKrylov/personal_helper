@@ -298,9 +298,6 @@ class PhoneBot:
     def __change_contact_phone(self, args) -> str | None:
         name, old_phone, new_phone = args
 
-        if name not in self.book.data:
-            raise ContactNotExist
-
         record = self.book.find(name)
         if record.find_phone(new_phone):
             return f"Phone {new_phone} already exists"
@@ -503,7 +500,8 @@ class PhoneBot:
         if note is None:
             return "Note not found."
 
-        note.add_tag(tag_value)
+        if not note.add_tag(tag_value):
+            return "Tag already exists on this note."
 
         return f"Tag added to note for {Fore.BLUE}{name}{Fore.RESET}."
 

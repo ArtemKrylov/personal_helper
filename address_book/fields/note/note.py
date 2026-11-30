@@ -7,9 +7,12 @@ class Note(Field):
         super().__init__(text.strip())
         self.tags = []
 
-    def add_tag(self, value: str) -> None:
-        tag = Tag(value)
-        self.tags.append(tag)
+    def add_tag(self, value: str) -> bool:
+        if self.find_tag(value) is not None:
+            return False
+
+        self.tags.append(Tag(value))
+        return True
 
     def find_tag(self, value: str) -> Tag | None:
         normalized_value = value.strip().lower()
@@ -17,7 +20,7 @@ class Note(Field):
         for tag in self.tags:
             if tag.value == normalized_value:
                 return tag
-        
+
         return None
 
     def delete_tag(self, value: str) -> None:
