@@ -49,6 +49,23 @@ COMMAND_HELP = {
         "Displays all saved contacts and their associated "
         "information in a table format.",
     ),
+    "find-by-phone": (
+        "find-by-phone <phone or fragment>",
+        "find-by-phone 4321",
+        "Displays contacts whose phone numbers contain the specified digits.",
+    ),
+    "find-by-name": (
+        "find-by-name <name or fragment>",
+        "find-by-name pet",
+        "Displays contacts whose names contain the specified text, "
+        "ignoring letter case.",
+    ),
+    "find-by-email": (
+        "find-by-email <email or fragment>",
+        "find-by-email example.com",
+        "Displays contacts whose email addresses contain the specified text, "
+        "ignoring letter case.",
+    ),
     # Phone management
     "add-phone": (
         "add-phone <name> <phone>",
@@ -59,9 +76,10 @@ COMMAND_HELP = {
     ),
     "change-phone": (
         "change-phone <name> <old-phone> <new-phone>",
-        "change-phone Peter 0987654321",
-        "Changes contact phone number from old-phone to new-phone"
-        "If phone already exists - prints it",
+        "change-phone Peter 0987654321 1234567890",
+        "Replaces one phone number of an existing contact. "
+        "The old number must belong to the contact, and the new number "
+        "must be different from the contact's saved numbers.",
     ),
     "del-phone": (
         "del-phone <name> <phone>",

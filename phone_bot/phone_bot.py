@@ -1,25 +1,24 @@
 from functools import wraps
 from typing import Callable
-from phone_bot.command_help import COMMAND_HELP
 
 from colorama import Fore
 from tabulate import tabulate
 
 from address_book.address_book import AddressBook
 from address_book.exceptions import (
+    AddressInputError,
     DateInputError,
     EmailInputError,
     NameInputError,
     NoContactError,
     PhoneInputError,
-    AddressInputError,
 )
 from address_book.record import Record
+from phone_bot.command_help import COMMAND_HELP
 from phone_bot.exceptions import (
     BreakError,
     ContactExist,
     ContactNotExist,
-    ContinueError,
 )
 from phone_bot.suggest_command import suggest_command
 from utils.colorize import Color, colorize
@@ -33,8 +32,8 @@ def input_error(func: Callable):
         except KeyError as error:
             contact_name = error.args[0]
             return f"Contact {Fore.BLUE}{contact_name}{Fore.RESET} does not exist."
-        except ValueError:
-            return "Give me name and phone please."
+        except ValueError as e:
+            return str(e)
         except IndexError:
             return "Enter the argument for the command"
         except (
@@ -46,7 +45,7 @@ def input_error(func: Callable):
             EmailInputError,
         ) as e:
             return str(e)
-        except (BreakError, ContinueError, ContactExist, ContactNotExist):
+        except (BreakError, ContactExist, ContactNotExist):
             raise
         except Exception as e:
             print(f"An error occurred: {e}")
@@ -67,6 +66,9 @@ class PhoneBot:
             # contact
             "all": self.__show_all_contacts,
             "show": self.__show_contact,
+            "find-by-phone": self.__find_by_phone,
+            "find-by-name": self.__find_by_name,
+            "find-by-email": self.__find_by_email,
             "add": self.__add_contact,
             "change": self.__change_contact,
             "del": self.__delete_contact,
@@ -135,8 +137,6 @@ class PhoneBot:
                     print(message)
             except BreakError:
                 break
-            except ContinueError:
-                continue
             except ContactExist:
                 print("Contact already exists. Rewrite it? (y/n): ")
                 if input().lower() == "y":
@@ -229,6 +229,37 @@ class PhoneBot:
         record = self.book.find(name)
 
         return self.__form_table([record])
+    
+    
+    @input_error
+    def __find_by_phone(self, args) -> str:
+        phone = args[0]
+        records = self.book.find_by_phone(phone)
+        
+        if not records or not len(records):
+            return 'No records found with such phone'
+
+        return self.__form_table(records)
+    
+    @input_error
+    def __find_by_name(self, args) -> str:
+        name = args[0]
+        records = self.book.find_by_name(name)
+        
+        if not records or not len(records):
+            return 'No records found with such name'
+
+        return self.__form_table(records)
+    
+    @input_error
+    def __find_by_email(self, args) -> str:
+        email = args[0]
+        records = self.book.find_by_email(email)
+        
+        if not records or not len(records):
+            return 'No records found with such email'
+
+        return self.__form_table(records)
 
     def __show_all_contacts(self, _) -> str:
         records = self.book.values()
@@ -256,6 +287,7 @@ class PhoneBot:
         )
         return self.__form_table([record])
 
+    @input_error
     def __show_contact_phones(self, args) -> str:
         name = args[0]
         record = self.book.find(name)
@@ -265,9 +297,6 @@ class PhoneBot:
     @input_error
     def __change_contact_phone(self, args) -> str | None:
         name, old_phone, new_phone = args
-
-        if name not in self.book.data:
-            raise ContactNotExist
 
         record = self.book.find(name)
         if record.find_phone(new_phone):
@@ -286,7 +315,7 @@ class PhoneBot:
         record = self.book.find(name)
         record.remove_phone(phone)
 
-        return f"{Fore.BLUE}{name}: {Fore.RED}{"Phone deleted"}{Fore.RESET}"
+        return f"{Fore.BLUE}{name}: {Fore.RED}Phone deleted{Fore.RESET}"
 
     # Birthday
     @input_error
@@ -341,12 +370,12 @@ class PhoneBot:
     @input_error
     def __delete_birthday(self, args) -> str:
         if len(args) < 1:
-            return "Usage: show-birthday <name>"
+            return "Usage: del-birthday <name>"
         name = args[0]
         record = self.book.find(name)
         record.del_birthday()
 
-        return f"{Fore.BLUE}{name}: {Fore.RED}{"Birthday deleted"}{Fore.RESET}"
+        return f"{Fore.BLUE}{name}: {Fore.RED}Birthday deleted{Fore.RESET}"
 
     @input_error
     def __show_birthdays(self, args) -> str:
@@ -363,7 +392,7 @@ class PhoneBot:
 
         upcoming = "; ".join(
             [
-                f"{congrat["name"]} : {congrat["congratulation_date"]}"
+                f"{congrat['name']} : {congrat['congratulation_date']}"
                 for congrat in self.book.get_upcoming_birthdays(
                     days=days, is_workday_congrats=False
                 )
@@ -471,7 +500,8 @@ class PhoneBot:
         if note is None:
             return "Note not found."
 
-        note.add_tag(tag_value)
+        if not note.add_tag(tag_value):
+            return "Tag already exists on this note."
 
         return f"Tag added to note for {Fore.BLUE}{name}{Fore.RESET}."
 
@@ -536,7 +566,7 @@ class PhoneBot:
         result = []
 
         for item in notes:
-            result.append(f"{item['name']}: {item['note']}" f"[{item['tag']}]")
+            result.append(f"{item['name']}: {item['note']} [{item['tag']}]")
 
         return "\n".join(result)
 
@@ -601,7 +631,7 @@ class PhoneBot:
         record = self.book.find(name)
         record.del_email()
 
-        return f"{Fore.BLUE}{name}: {Fore.RED}{"Email deleted"}{Fore.RESET}"
+        return f"{Fore.BLUE}{name}: {Fore.RED}Email deleted{Fore.RESET}"
 
     # Address
     @input_error
@@ -688,17 +718,6 @@ class PhoneBot:
             maxcolwidths=35,
             disable_numparse=True,
         )
-
-    @input_error
-    def __show_command_usage(self, args) -> str:
-        if len(args) < 1:
-            return "Enter command name"
-
-        command = args[0].lower()
-        if command not in COMMAND_HELP:
-            return f"Unknown command: {command}"
-
-        return COMMAND_HELP[command][0]
 
     def __show_commands_short(self, args) -> str:
         return f"\nCommands list: {', '.join(self.commands)}\n"
